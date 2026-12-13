@@ -94,7 +94,7 @@ What changed:
 Decisions made while building:
 - `complete_todo` takes the to-do's title, not an id. None of the 11 tools lists the to-dos, so the
   model would have no way to learn an id. If the title doesn't match, the error lists the open
-  to-dos.
+  to-dos. Owner confirmed this on 2026-12-13.
 - Email bodies are short fixed English lines per subject. Faker's `en_IN` paragraphs are Latin
   filler, which would only confuse the model.
 - Helpers are private (`_format_event`, `_get_event`) so TRL doesn't offer them as tools.
@@ -104,3 +104,35 @@ Tests: 7 new ones (seeded worlds and sizes, no overlapping events, exactly the 1
 schemas, free-slot and clash, move/cancel errors, email recipients, to-do by title). 12 pass.
 
 Next: P2 (32 templates, checkers, frozen manifests) after the owner's go-ahead.
+
+## 2026-12-13: P2 tasks, checkers and frozen splits
+
+What changed:
+- `tasks.py`: 32 templates, 8 per level, as agreed with the owner. `make_task(template, seed)` builds
+  the seeded world, and the template's generator plants whatever the task needs: a taken time slot,
+  a second contact with the same first name, two to-dos that share a word, a full afternoon. Each
+  task is a plain dict (prompt plus answer fields), so it can go into traces as JSON.
+- Prompts start with "Today is Monday 15 June 2026." and use everyday dates and times
+  ("Thursday 18 June", "2:30pm"). The model has to turn them into the tools' YYYY-MM-DD / HH:MM.
+- `check_task(task, start, end, reply)` compares the world before and after. It passes only if the
+  exact expected change happened and nothing else changed (events added, removed or moved, to-dos
+  added or changed, mail sent). Read-only questions check the reply for the right time, date or
+  address in any common format ("3pm", "3:00 PM", "15:00"; "June 1st", "1 June", "2026-06-01").
+- `manifests/train.csv` (24 templates x 150 seeds), `val.csv` (same 24 x 8 new seeds) and
+  `test.csv` (8 held-out templates, 75 per level). Seed ranges don't overlap (0+, 10000+, 20000+).
+  `write_manifests()` refuses to overwrite an existing file. `scripts/make_manifests.py` wrote them
+  and built all 4,092 tasks once to make sure none crash.
+
+Fixed while building:
+- My proposal marked only one L1 TEST template. I added `email_address` as the second, so every
+  level has two.
+- The to-do keyword task could pick verbs like "book" or "file". It now uses only later words in
+  the title (nouns like "passport", "landlord"), so it doesn't overlap the TEST ambiguity task.
+
+Tests: 37 new ones. Each template runs a hand-written correct answer on 15 seeds, which must pass,
+plus a do-nothing reply and an answer with one extra to-do, which must both fail. There are also
+wrong-action cases (cancelling the guessed meeting, emailing the wrong person, asking without
+naming both people), checks that every "taken" time really clashes, determinism, time and date
+matching, and a check that the frozen CSVs match the code and keep TEST apart. 49 pass.
+
+Next: P3 (teacher grid on Kaggle) after the owner's go-ahead.
