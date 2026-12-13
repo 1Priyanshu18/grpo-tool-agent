@@ -5,8 +5,8 @@
 - [x] uv project, ruff, pytest
 - [x] Toy 2-tool environment and smoke-test script
 - [x] Kaggle smoke-test notebook
-- [ ] Repo created and first commit pushed (owner)
-- [ ] Smoke test run on Kaggle T4: 10 GRPO steps with `environment_factory` + vLLM
+- [x] Repo created and first commit pushed (owner)
+- [x] Smoke test run on Kaggle T4: 10 GRPO steps with `environment_factory` + vLLM (run 6)
 
 ## P1: WorkspaceEnv
 - [ ] Seeded world (contacts, calendar, inbox, to-dos)
@@ -38,5 +38,8 @@
 - [ ] HF model card and README
 
 ## Broken / open
-- Not yet checked: Qwen3.5-2B generating a real tool call (the laptop lost internet mid-download).
-  The Kaggle smoke test covers it.
+- fp16 stability with Qwen3.5 is not proven yet. The toy task is too easy (39 of 40 attempts
+  solved), so only one step out of ten had a learning signal, and that step's gradient norm was
+  NaN. That is probably the fp16 grad scaler skipping its first step, but it may be a real
+  overflow. P5 must check that the grad norm settles to normal numbers.
+- `trl vllm-serve` is deprecated (it still works). It may need to become `vllm serve` later.

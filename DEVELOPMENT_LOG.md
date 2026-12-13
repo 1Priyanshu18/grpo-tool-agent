@@ -49,3 +49,32 @@ New risk: Qwen3.5 was trained in bf16 and the T4 only does fp16. The smoke test 
 that is stable.
 
 Next: owner creates the GitHub repo and pushes; then runs the smoke notebook on Kaggle.
+
+## 2026-12-13: smoke test on Kaggle
+
+Six notebook versions to get a clean run. What each failed on:
+- v1: the Kaggle kernel doesn't allow `!cmd &`. The vLLM server now starts with `subprocess.Popen`.
+- v3: TRL treated every public env method as a tool, so the `is_solved` helper broke the schema.
+  It is now `get_reward()`, which TRL uses as the reward itself, and a test checks the tool list.
+  The colocate fallback also found GPU 0 still in use, because killing the shell left vLLM running.
+  The server now runs in its own process group and the whole group is killed.
+- v5: the vLLM server took 90% of GPU 0 by default and ran out of memory receiving the first weight
+  update, and the trainer then hung. The notebook now passes `--gpu-memory-utilization 0.7`.
+- v2 and v4 were cancelled before they ran.
+
+v6 result (server mode, vLLM on GPU 0, training on GPU 1): 10 steps in 88 s, about 8 s a step.
+- Qwen3.5-2B calls the tools correctly in fp16 and the env scores it. Mean reward is 1.0 on 9 steps
+  and 0.75 on step 4.
+- The one failure called `complete_TODO` (wrong case), got "tool not found" back, added the item
+  anyway and told the user honestly that it couldn't mark the other one done. It scored 0, which
+  is correct.
+- Weight sync between trainer and server works every step.
+
+Caveat: the toy task is too easy, so 9 of the 10 steps had all four attempts equal and nothing to
+learn from. The one step with signal had a NaN gradient norm. With fp16 that is most likely the grad
+scaler's first-step skip, but this run doesn't prove that the weights actually changed. P5 has to
+watch the grad norm.
+
+`trl vllm-serve` prints a deprecation notice and now wraps `vllm serve`. Left as is for now.
+
+Next: P0 is done. P1 (WorkspaceEnv) waits for the owner's go-ahead.
