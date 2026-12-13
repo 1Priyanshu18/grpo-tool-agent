@@ -1,0 +1,42 @@
+[project]
+name = "grpo-tool-agent"
+version = "0.1.0"
+description = "Teach a 1.7B model multi-step assistant work with SFT and GRPO in a simulated workspace"
+authors = [
+    { name = "1Priyanshu18", email = "priyanshu_k1@ce.iitr.ac.in" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "datasets>=5.2.0",
+    "peft>=0.22.0",
+    "pyyaml>=6.0.4",
+    "transformers>=5.2",
+    "trl>=1.20.0",
+]
+
+[project.optional-dependencies]
+vllm = [
+    "vllm>=0.35.0 ; sys_platform == 'linux'",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.12,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"*.ipynb" = ["E501"]
