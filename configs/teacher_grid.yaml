@@ -1,0 +1,10 @@
+seed: 0
+seeds_per_template: 2
+max_turns: 10
+max_prompt_tokens: 12000
+max_model_len: 16384
+tensor_parallel_size: 2
+gpu_memory_utilization: 0.9
+sampling:
+  off: {temperature: 0.7, top_p: 0.8, top_k: 20, presence_penalty: 1.5, max_tokens: 1024}
+  on: {temperature: 1.0, top_p: 0.95, top_k: 20, presence_penalty: 1.5, max_tokens: 4096}
