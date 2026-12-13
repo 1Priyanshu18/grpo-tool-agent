@@ -45,14 +45,11 @@ class ToyTodoEnv:
         self.todos[todo_id]["done"] = True
         return f"Completed to-do {todo_id}"
 
-    def is_solved(self) -> bool:
+    def get_reward(self) -> float:
         titles = [t["title"].strip().lower() for t in self.todos.values()]
         done = [t["title"] for t in self.todos.values() if t["done"]]
-        return titles.count(self.target_add) == 1 and done == [self.target_done]
-
-
-def toy_reward(environments, **kwargs) -> list[float]:
-    return [1.0 if env.is_solved() else 0.0 for env in environments]
+        solved = titles.count(self.target_add) == 1 and done == [self.target_done]
+        return 1.0 if solved else 0.0
 
 
 def build_toy_dataset(n: int, seed: int) -> Dataset:
@@ -105,7 +102,6 @@ def run_smoke(config: dict) -> None:
         model=config["model"],
         args=args,
         train_dataset=build_toy_dataset(config["num_prompts"], config["seed"]),
-        reward_funcs=toy_reward,
         environment_factory=ToyTodoEnv,
         peft_config=LoraConfig(
             r=16, lora_alpha=32, target_modules="all-linear", task_type="CAUSAL_LM"

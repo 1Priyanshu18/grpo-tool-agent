@@ -1,7 +1,9 @@
+import inspect
+
 import pytest
 from transformers.utils import get_json_schema
 
-from grpo_tool_agent.smoke import ToyTodoEnv, build_toy_dataset, toy_reward
+from grpo_tool_agent.smoke import ToyTodoEnv, build_toy_dataset
 
 
 def make_env(existing="milk", to_add="bread"):
@@ -14,7 +16,7 @@ def test_correct_solution_scores_one():
     env = make_env()
     env.complete_todo(1)
     env.add_todo("Bread")
-    assert toy_reward([env]) == [1.0]
+    assert env.get_reward() == 1.0
 
 
 def test_partial_or_extra_work_scores_zero():
@@ -24,7 +26,8 @@ def test_partial_or_extra_work_scores_zero():
     added_twice.complete_todo(1)
     added_twice.add_todo("bread")
     added_twice.add_todo("bread")
-    assert toy_reward([only_added, added_twice]) == [0.0, 0.0]
+    assert only_added.get_reward() == 0.0
+    assert added_twice.get_reward() == 0.0
 
 
 def test_missing_id_raises_with_message_for_the_model():
@@ -32,11 +35,17 @@ def test_missing_id_raises_with_message_for_the_model():
         make_env().complete_todo(7)
 
 
-def test_tools_produce_schemas():
-    env = make_env()
-    schema = get_json_schema(env.complete_todo)
+def test_every_public_method_is_a_valid_tool():
+    # TRL exposes every public method except reset and get_reward as a tool.
+    names = [
+        name
+        for name, _ in inspect.getmembers(ToyTodoEnv, inspect.isfunction)
+        if not name.startswith("_") and name not in ("reset", "get_reward")
+    ]
+    assert names == ["add_todo", "complete_todo"]
+    schema = get_json_schema(ToyTodoEnv.complete_todo)
     assert schema["function"]["parameters"]["properties"]["todo_id"]["type"] == "integer"
-    get_json_schema(env.add_todo)
+    get_json_schema(ToyTodoEnv.add_todo)
 
 
 def test_dataset_is_seeded_and_feeds_reset():
