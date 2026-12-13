@@ -78,3 +78,29 @@ watch the grad norm.
 `trl vllm-serve` prints a deprecation notice and now wraps `vllm serve`. Left as is for now.
 
 Next: P0 is done. P1 (WorkspaceEnv) waits for the owner's go-ahead.
+
+## 2026-12-13: P1 WorkspaceEnv
+
+What changed:
+- `env.py`: `build_world(seed)` makes a fake office around a fixed today (Mon 2026-06-15):
+  15-40 contacts (Faker `en_IN`), 10-30 non-overlapping weekday events between 09:00 and 18:00,
+  20-50 emails from the last 20 days, and 5-15 to-dos (about 30% already done). Sent mail goes to
+  a `sent` list, so checkers can see it.
+- `WorkspaceEnv` has the 11 blueprint tools. Mistakes (unknown id, clash, unknown email, outside
+  working hours, bad date format) raise errors whose message tells the model what to do next.
+- Ids are short strings (`c3`, `e4`, `m7`, `t2`), so the model can't mix them up between kinds.
+- Faker added as a dependency.
+
+Decisions made while building:
+- `complete_todo` takes the to-do's title, not an id. None of the 11 tools lists the to-dos, so the
+  model would have no way to learn an id. If the title doesn't match, the error lists the open
+  to-dos.
+- Email bodies are short fixed English lines per subject. Faker's `en_IN` paragraphs are Latin
+  filler, which would only confuse the model.
+- Helpers are private (`_format_event`, `_get_event`) so TRL doesn't offer them as tools.
+- `reset()` returns nothing. Telling the model today's date belongs in the task prompt (P2).
+
+Tests: 7 new ones (seeded worlds and sizes, no overlapping events, exactly the 11 tools with valid
+schemas, free-slot and clash, move/cancel errors, email recipients, to-do by title). 12 pass.
+
+Next: P2 (32 templates, checkers, frozen manifests) after the owner's go-ahead.

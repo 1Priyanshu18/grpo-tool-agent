@@ -9,9 +9,9 @@
 - [x] Smoke test run on Kaggle T4: 10 GRPO steps with `environment_factory` + vLLM (run 6)
 
 ## P1: WorkspaceEnv
-- [ ] Seeded world (contacts, calendar, inbox, to-dos)
-- [ ] 11 tools with `Args:` docstrings
-- [ ] Tests
+- [x] Seeded world (contacts, calendar, inbox, to-dos)
+- [x] 11 tools with `Args:` docstrings
+- [x] Tests
 
 ## P2: tasks and checkers
 - [ ] 32 templates (8 per level) with generators and checkers
@@ -38,6 +38,8 @@
 - [ ] HF model card and README
 
 ## Broken / open
+- Faker rarely gives two contacts the same first name, so the "two Rahuls" ambiguity for L4 tasks
+  has to be planted by the P2 task generators.
 - fp16 stability with Qwen3.5 is not proven yet. The toy task is too easy (39 of 40 attempts
   solved), so only one step out of ten had a learning signal, and that step's gradient norm was
   NaN. That is probably the fp16 grad scaler skipping its first step, but it may be a real
